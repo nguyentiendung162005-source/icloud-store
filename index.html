@@ -1,958 +1,173 @@
-icloud-store/
-├── prisma/
-│   └── schema.prisma
-├── src/
-│   ├── server.js
-│   ├── auth.js
-│   ├── payments.js
-│   └── mail.js
-├── private-files/
-├── package.json
-└── .env
 
-{
-  "name": "icloud-store",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy"
-  },
-  "dependencies": {
-    "@prisma/client": "^6.0.0",
-    "bcryptjs": "^2.4.3",
-    "cookie-parser": "^1.4.7",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "express-rate-limit": "^7.5.0",
-    "helmet": "^8.0.0",
-    "nodemailer": "^6.10.0",
-    "zod": "^3.24.0"
-  },
-  "devDependencies": {
-    "prisma": "^6.0.0"
-  }
-}
-npm install
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iCloudStore - Cửa hàng sản phẩm số</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#17243b;font-family:Arial,sans-serif}
+header{background:#101d35;color:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:24px;font-weight:bold;color:#65a9ff}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+button{border:0;border-radius:9px;padding:12px 18px;background:#2879e8;color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#155fc2}
+.hero{background:linear-gradient(130deg,#10213d,#174d91);color:white;text-align:center;padding:75px 20px}
+.hero h1{font-size:38px;margin:0 0 15px}
+.hero p{color:#d1e2ff}
+.container{max-width:1050px;margin:35px auto;padding:0 18px}
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 5px 25px #14294b10;margin-bottom:22px}
+.product{max-width:520px;margin:auto;text-align:center;border:1px solid #e4ebf5}
+.price{font-size:36px;color:#2479e8;font-weight:bold;margin:20px}
+input{width:100%;padding:13px;border:1px solid #dce3ee;border-radius:8px;margin:8px 0 15px}
+label{font-size:14px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.item{background:#f4f7fc;padding:18px;border-radius:10px}
+.muted{color:#68768c;font-size:14px;line-height:1.7}
+footer{background:#101d35;color:white;padding:30px;text-align:center;line-height:2}
+.hidden{display:none}
+#notice{padding:12px;background:#e9f4ff;border-radius:8px;margin-top:12px;display:none}
+@media(max-width:600px){.hero h1{font-size:29px}header{justify-content:center}nav{justify-content:center}}
+</style>
+</head>
+<body>
 
-generator client {
-  provider = "prisma-client-js"
-}
+<header>
+  <div class="logo">☁ iCloudStore</div>
+  <nav>
+    <a href="#home">Trang chủ</a>
+    <a href="#product">Sản phẩm</a>
+    <a href="#payment">Thanh toán</a>
+    <a href="#account">Tài khoản</a>
+    <a href="#support">Hỗ trợ</a>
+  </nav>
+</header>
 
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+<section class="hero" id="home">
+  <h1>Chào mừng đến iCloudStore</h1>
+  <p>Cửa hàng sản phẩm số - Nhanh chóng, tiện lợi</p>
+  <a href="#product"><button>Mua hàng ngay</button></a>
+</section>
 
-enum OrderStatus {
-  PENDING
-  PAID
-  COMPLETED
-  CANCELLED
-  REFUNDED
-}
+<main class="container">
 
-enum DepositStatus {
-  PENDING
-  VERIFIED
-  FAILED
-  EXPIRED
-}
+<section id="product" class="card product">
+  <h2>☁ Sản phẩm iCloudStore</h2>
+  <p class="muted">Sản phẩm hỗ trợ quản lý thiết bị từ xa
+  dành cho thiết bị thuộc quyền sở hữu hoặc được ủy quyền.</p>
+  <div class="price">35.000đ</div>
+  <p class="muted">Thanh toán qua ngân hàng</p>
+  <button onclick="createOrder()">MUA NGAY</button>
+  <div id="order" class="hidden">
+    <hr>
+    <h3>Thông tin thanh toán</h3>
+    <p>Ngân hàng: Techcombank</p>
+    <p>STK: <b>5620123456</b></p>
+    <p>Chủ TK: Nguyen Tien Dung</p>
+    <p>Nội dung: <b id="transferCode"></b></p>
+    <p>Số tiền: <b>35.000 VND</b></p>
+    <button onclick="copyBank()">SAO CHÉP NỘI DUNG</button>
+    <p class="muted">Đơn hàng sẽ được giao sau khi hệ thống xác minh thanh toán.</p>
+    <div id="notice"></div>
+  </div>
+</section>
 
-enum LedgerType {
-  DEPOSIT
-  PURCHASE
-  REFUND
-  ADJUSTMENT
-}
+<section id="payment" class="card">
+  <h2>💳 Thanh toán ngân hàng</h2>
+  <div class="grid">
+    <div class="item">
+      <h3>Techcombank</h3>
+      <p>STK: 5620123456</p>
+      <p>Chủ TK: Nguyen Tien Dung</p>
+    </div>
+    <div class="item">
+      <h3>Giao hàng</h3>
+      <p class="muted">Sau khi thanh toán được xác minh,
+      hệ thống sẽ cung cấp liên kết tải sản phẩm.</p>
+    </div>
+  </div>
+</section>
 
-model User {
-  id              String   @id @default(uuid())
-  name            String
-  email           String   @unique
-  passwordHash    String
-  emailVerified   Boolean  @default(false)
-  role            String   @default("CUSTOMER")
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+<section id="account" class="card">
+  <h2>👤 Tài khoản khách hàng</h2>
+  <div class="grid">
+    <div class="item">
+      <h3>Đăng ký</h3>
+      <input placeholder="Tên tài khoản">
+      <input type="email" placeholder="Gmail">
+      <input type="password" placeholder="Mật khẩu">
+      <button onclick="demo()">Đăng ký</button>
+    </div>
+    <div class="item">
+      <h3>Đăng nhập</h3>
+      <input placeholder="Tên tài khoản hoặc Gmail">
+      <input type="password" placeholder="Mật khẩu">
+      <button onclick="demo()">Đăng nhập</button>
+      <p><a href="#" onclick="demo()">Quên mật khẩu?</a></p>
+    </div>
+  </div>
+</section>
 
-  wallet          Wallet?
-  sessions        Session[]
-  verifyTokens    VerificationToken[]
-  resetTokens     PasswordResetToken[]
-  orders          Order[]
-  deposits        Deposit[]
-  downloadGrants  DownloadGrant[]
-}
+<section class="card">
+  <h2>💰 Ví tài khoản</h2>
+  <div class="grid">
+    <div class="item">
+      <h3>Nạp tiền</h3>
+      <input type="number" placeholder="Số tiền muốn nạp">
+      <button onclick="demo()">Tạo yêu cầu nạp tiền</button>
+    </div>
+    <div class="item">
+      <h3>Lịch sử giao dịch</h3>
+      <p class="muted">Lịch sử nạp tiền sẽ hiển thị tại đây.</p>
+    </div>
+    <div class="item">
+      <h3>Lịch sử mua hàng</h3>
+      <p class="muted">Các đơn hàng đã mua sẽ hiển thị tại đây.</p>
+    </div>
+  </div>
+</section>
 
-model Session {
-  id        String   @id @default(uuid())
-  tokenHash String   @unique
-  userId    String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
+<section class="card">
+  <h2>🛠 Quản trị viên</h2>
+  <p class="muted">Khu vực quản trị riêng dành cho Admin. Chức năng đăng nhập và phân quyền cần được kết nối với backend bảo mật.</p>
+  <button onclick="demo()">Đăng nhập Admin</button>
+</section>
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  @@index([userId])
-  @@index([expiresAt])
-}
+<section id="support" class="card">
+  <h2>☎ Liên hệ hỗ trợ</h2>
+  <p>Zalo / SĐT: <b>0386539051</b></p>
+  <p>Telegram: <b>@nguyentiendung1607</b></p>
+</section>
 
-model VerificationToken {
-  id        String   @id @default(uuid())
-  tokenHash String   @unique
-  userId    String
-  expiresAt DateTime
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
+</main>
 
-model PasswordResetToken {
-  id        String   @id @default(uuid())
-  tokenHash String   @unique
-  userId    String
-  expiresAt DateTime
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
+<footer>
+  <b>☁ iCloudStore</b><br>
+  © 2026 iCloudStore. All rights reserved.<br>
+  Hỗ trợ khách hàng 24/7
+</footer>
 
-model Wallet {
-  id        String   @id @default(uuid())
-  userId    String   @unique
-  balance   BigInt   @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+<script>
+let currentOrder = "";
 
-  user      User           @relation(fields: [userId], references: [id])
-  ledger    WalletLedger[]
-}
-
-model WalletLedger {
-  id          String     @id @default(uuid())
-  walletId    String
-  type        LedgerType
-  amount      BigInt
-  balanceAfter BigInt
-  reference   String     @unique
-  description String
-  createdAt   DateTime   @default(now())
-
-  wallet Wallet @relation(fields: [walletId], references: [id])
-  @@index([walletId, createdAt])
-}
-
-model Product {
-  id          String   @id @default(uuid())
-  name        String
-  description String
-  price       BigInt
-  fileKey     String?
-  active      Boolean  @default(true)
-  approved    Boolean  @default(false)
-  createdAt   DateTime @default(now())
-
-  orderItems OrderItem[]
-}
-
-model Order {
-  id        String      @id @default(uuid())
-  userId    String
-  total     BigInt
-  status    OrderStatus @default(PENDING)
-  createdAt DateTime    @default(now())
-  paidAt    DateTime?
-
-  user      User        @relation(fields: [userId], references: [id])
-  items     OrderItem[]
-  grants    DownloadGrant[]
-
-  @@index([userId, createdAt])
+function createOrder(){
+  currentOrder = "ICLOUD" + Date.now().toString().slice(-8);
+  document.getElementById("order").classList.remove("hidden");
+  document.getElementById("transferCode").innerText = currentOrder;
+  document.getElementById("order").scrollIntoView({behavior:"smooth"});
 }
 
-model OrderItem {
-  id        String @id @default(uuid())
-  orderId   String
-  productId String
-  name      String
-  price     BigInt
-
-  order   Order   @relation(fields: [orderId], references: [id])
-  product Product @relation(fields: [productId], references: [id])
+function copyBank(){
+  navigator.clipboard.writeText(currentOrder)
+    .then(()=>alert("Đã sao chép nội dung chuyển khoản!"))
+    .catch(()=>alert("Mã đơn hàng: "+currentOrder));
 }
 
-model Deposit {
-  id             String        @id @default(uuid())
-  userId         String
-  reference      String        @unique
-  amount         BigInt
-  status         DepositStatus @default(PENDING)
-  externalTxnId  String?       @unique
-  createdAt      DateTime      @default(now())
-  verifiedAt     DateTime?
-
-  user User @relation(fields: [userId], references: [id])
-  @@index([userId, createdAt])
+function demo(){
+  alert("Chức năng này cần kết nối máy chủ và cơ sở dữ liệu để hoạt động chính thức.");
 }
-
-model PaymentEvent {
-  id         String   @id @default(uuid())
-  externalId String   @unique
-  amount     BigInt
-  reference  String
-  receivedAt DateTime @default(now())
-}
-
-model DownloadGrant {
-  id        String   @id @default(uuid())
-  tokenHash String   @unique
-  userId    String
-  orderId   String
-  expiresAt DateTime
-  usedAt    DateTime?
-  createdAt DateTime @default(now())
-
-  user  User  @relation(fields: [userId], references: [id])
-  order Order @relation(fields: [orderId], references: [id])
-
-  @@index([userId, orderId])
-}
-.env
-node_modules/
-private-files/
-
-const nodemailer = require("nodemailer");
-
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT),
-  secure: Number(process.env.SMTP_PORT) === 465,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASSWORD
-  }
-});
-
-async function sendMail(to, subject, html) {
-  if (!process.env.SMTP_HOST || !process.env.SMTP_USER) {
-    throw new Error("Email service chưa được cấu hình");
-  }
-
-  return transporter.sendMail({
-    from: process.env.MAIL_FROM,
-    to,
-    subject,
-    html
-  });
-}
-
-module.exports = { sendMail };
-
-const crypto = require("crypto");
-const bcrypt = require("bcryptjs");
-const { PrismaClient } = require("@prisma/client");
-const { sendMail } = require("./mail");
-
-const prisma = new PrismaClient();
-
-const hash = value =>
-  crypto.createHash("sha256").update(value).digest("hex");
-
-const randomToken = () =>
-  crypto.randomBytes(32).toString("hex");
-
-const COOKIE = "icloud_session";
-
-function setSessionCookie(res, token) {
-  res.cookie(COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/",
-    maxAge: 7 * 24 * 60 * 60 * 1000
-  });
-}
-
-async function register(req, res) {
-  const { name, email, password } = req.body;
-
-  if (!name || !email || typeof password !== "string" ||
-      password.length < 12 || password.length > 128) {
-    return res.status(400).json({ error: "Thông tin không hợp lệ. Mật khẩu cần tối thiểu 12 ký tự." });
-  }
-
-  const normalizedEmail = email.trim().toLowerCase();
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-    return res.status(400).json({ error: "Email không hợp lệ" });
-  }
-
-  const exists = await prisma.user.findUnique({
-    where: { email: normalizedEmail }
-  });
-
-  if (exists) {
-    return res.status(409).json({ error: "Không thể tạo tài khoản với thông tin này" });
-  }
-
-  const passwordHash = await bcrypt.hash(password, 12);
-  const token = randomToken();
-
-  const user = await prisma.user.create({
-    data: {
-      name: name.trim(),
-      email: normalizedEmail,
-      passwordHash,
-      wallet: { create: {} },
-      verifyTokens: {
-        create: {
-          tokenHash: hash(token),
-          expiresAt: new Date(Date.now() + 30 * 60 * 1000)
-        }
-      }
-    }
-  });
-
-  const link = `${process.env.APP_URL}/api/auth/verify?token=${token}`;
-
-  try {
-    await sendMail(
-      user.email,
-      "Xác minh tài khoản ICLOUD STORE",
-      `<p>Xin chào ${user.name},</p>
-       <p>Nhấn vào liên kết để xác minh email:</p>
-       <a href="${link}">Xác minh tài khoản</a>
-       <p>Liên kết có hiệu lực trong 30 phút.</p>`
-    );
-  } catch {
-    // Không trả token xác minh ra trình duyệt.
-    console.error("Không gửi được email xác minh");
-  }
-
-  res.status(201).json({
-    message: "Đăng ký thành công. Vui lòng kiểm tra email để xác minh."
-  });
-}
-
-async function verifyEmail(req, res) {
-  const token = req.query.token;
-
-  if (typeof token !== "string") {
-    return res.status(400).send("Liên kết không hợp lệ");
-  }
-
-  const record = await prisma.verificationToken.findUnique({
-    where: { tokenHash: hash(token) }
-  });
-
-  if (!record || record.expiresAt < new Date()) {
-    return res.status(400).send("Liên kết đã hết hạn");
-  }
-
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: record.userId },
-      data: { emailVerified: true }
-    }),
-    prisma.verificationToken.delete({
-      where: { id: record.id }
-    })
-  ]);
-
-  res.send("Email đã được xác minh. Bạn có thể đăng nhập.");
-}
-
-async function login(req, res) {
-  const email = String(req.body.email || "").trim().toLowerCase();
-  const password = req.body.password;
-
-  const user = await prisma.user.findUnique({ where: { email } });
-
-  if (!user || !(await bcrypt.compare(password || "", user.passwordHash))) {
-    return res.status(401).json({ error: "Email hoặc mật khẩu không chính xác" });
-  }
-
-  if (!user.emailVerified) {
-    return res.status(403).json({ error: "Vui lòng xác minh email trước" });
-  }
-
-  const token = randomToken();
-
-  await prisma.session.create({
-    data: {
-      tokenHash: hash(token),
-      userId: user.id,
-      expiresAt: new Date(Date.now() + 7 * 86400000)
-    }
-  });
-
-  setSessionCookie(res, token);
-
-  res.json({
-    message: "Đăng nhập thành công",
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email
-    }
-  });
-}
-
-async function requireAuth(req, res, next) {
-  try {
-    const token = req.cookies[COOKIE];
-
-    if (!token) {
-      return res.status(401).json({ error: "Vui lòng đăng nhập" });
-    }
-
-    const session = await prisma.session.findUnique({
-      where: { tokenHash: hash(token) },
-      include: { user: true }
-    });
-
-    if (!session || session.expiresAt < new Date()) {
-      if (session) {
-        await prisma.session.delete({ where: { id: session.id } });
-      }
-      res.clearCookie(COOKIE, { path: "/" });
-      return res.status(401).json({ error: "Phiên đăng nhập đã hết hạn" });
-    }
-
-    req.user = session.user;
-    next();
-  } catch (error) {
-    next(error);
-  }
-}
-
-async function logout(req, res) {
-  const token = req.cookies[COOKIE];
-
-  if (token) {
-    await prisma.session.deleteMany({
-      where: { tokenHash: hash(token) }
-    });
-  }
-
-  res.clearCookie(COOKIE, { path: "/" });
-  res.json({ message: "Đã đăng xuất" });
-}
-
-module.exports = {
-  register, login, logout, requireAuth, verifyEmail, hash, randomToken
-};
-
-const crypto = require("crypto");
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
-
-async function createDeposit(req, res) {
-  const amount = BigInt(req.body.amount || 0);
-
-  if (amount < 10000n || amount > 50000000n) {
-    return res.status(400).json({ error: "Số tiền nạp không hợp lệ" });
-  }
-
-  const reference = "NAP" +
-    crypto.randomBytes(6).toString("hex").toUpperCase();
-
-  const deposit = await prisma.deposit.create({
-    data: {
-      userId: req.user.id,
-      reference,
-      amount
-    }
-  });
-
-  res.status(201).json({
-    id: deposit.id,
-    reference,
-    amount: amount.toString(),
-    bank: "Techcombank",
-    account: process.env.BANK_ACCOUNT,
-    owner: process.env.BANK_OWNER,
-    status: deposit.status
-  });
-}
-
-function verifySignature(rawBody, signature) {
-  if (!signature || !process.env.BANK_WEBHOOK_SECRET) {
-    return false;
-  }
-
-  const expected = crypto
-    .createHmac("sha256", process.env.BANK_WEBHOOK_SECRET)
-    .update(rawBody)
-    .digest();
-
-  let received;
-
-  try {
-    received = Buffer.from(signature, "hex");
-  } catch {
-    return false;
-  }
-
-  return received.length === expected.length &&
-    crypto.timingSafeEqual(received, expected);
-}
-
-/*
-  Adapter webhook mẫu.
-  Chỉ sử dụng sau khi đối tác ngân hàng xác nhận
-  chính xác định dạng payload và cơ chế chữ ký.
-*/
-async function bankWebhook(req, res) {
-  const raw = req.body;
-  const signature = req.headers["x-bank-signature"];
-
-  if (!Buffer.isBuffer(raw) ||
-      !verifySignature(raw, signature)) {
-    return res.status(401).json({ error: "Invalid signature" });
-  }
-
-  let event;
-
-  try {
-    event = JSON.parse(raw.toString("utf8"));
-  } catch {
-    return res.status(400).json({ error: "Invalid payload" });
-  }
-
-  const externalId = String(event.transactionId || "");
-  const reference = String(event.transferContent || "").trim();
-  const amount = BigInt(event.amount || 0);
-  const account = String(event.accountNumber || "");
-
-  if (
-    !externalId ||
-    !reference ||
-    amount <= 0n ||
-    account !== process.env.BANK_ACCOUNT
-  ) {
-    return res.status(400).json({ error: "Invalid transaction data" });
-  }
-
-  try {
-    await prisma.$transaction(async tx => {
-      await tx.paymentEvent.create({
-        data: {
-          externalId,
-          reference,
-          amount
-        }
-      });
-
-      const deposit = await tx.deposit.findUnique({
-        where: { reference }
-      });
-
-      if (
-        !deposit ||
-        deposit.status !== "PENDING" ||
-        deposit.amount !== amount
-      ) {
-        throw new Error("DEPOSIT_NOT_MATCHED");
-      }
-
-      const updated = await tx.deposit.updateMany({
-        where: {
-          id: deposit.id,
-          status: "PENDING"
-        },
-        data: {
-          status: "VERIFIED",
-          externalTxnId: externalId,
-          verifiedAt: new Date()
-        }
-      });
-
-      if (updated.count !== 1) {
-        throw new Error("ALREADY_PROCESSED");
-      }
-
-      const wallet = await tx.wallet.update({
-        where: { userId: deposit.userId },
-        data: {
-          balance: { increment: amount }
-        }
-      });
-
-      await tx.walletLedger.create({
-        data: {
-          walletId: wallet.id,
-          type: "DEPOSIT",
-          amount,
-          balanceAfter: wallet.balance,
-          reference: "DEP-" + deposit.id,
-          description: "Nạp tiền Techcombank"
-        }
-      });
-    });
-
-    return res.json({ success: true });
-  } catch (error) {
-    if (
-      error.code === "P2002" ||
-      error.message === "DEPOSIT_NOT_MATCHED" ||
-      error.message === "ALREADY_PROCESSED"
-    ) {
-      return res.status(409).json({
-        error: "Transaction duplicated or unmatched"
-      });
-    }
-
-    console.error("Payment processing error", error);
-    return res.status(500).json({ error: "Processing failed" });
-  }
-}
-
-async function getWallet(req, res) {
-  const wallet = await prisma.wallet.findUnique({
-    where: { userId: req.user.id },
-    include: {
-      ledger: {
-        orderBy: { createdAt: "desc" },
-        take: 100
-      }
-    }
-  });
-
-  if (!wallet) {
-    return res.status(404).json({ error: "Wallet not found" });
-  }
-
-  res.json({
-    balance: wallet.balance.toString(),
-    transactions: wallet.ledger.map(x => ({
-      id: x.id,
-      type: x.type,
-      amount: x.amount.toString(),
-      balanceAfter: x.balanceAfter.toString(),
-      reference: x.reference,
-      description: x.description,
-      createdAt: x.createdAt
-    }))
-  });
-}
-
-async function buyWithWallet(req, res) {
-  const ids = req.body.productIds;
-
-  if (
-    !Array.isArray(ids) ||
-    ids.length < 1 ||
-    ids.length > 20 ||
-    !ids.every(x => typeof x === "string")
-  ) {
-    return res.status(400).json({ error: "Invalid products" });
-  }
-
-  try {
-    const result = await prisma.$transaction(async tx => {
-      const products = await tx.product.findMany({
-        where: {
-          id: { in: ids },
-          active: true,
-          approved: true
-        }
-      });
-
-      if (products.length !== ids.length) {
-        throw new Error("PRODUCT_UNAVAILABLE");
-      }
-
-      const total = products.reduce(
-        (sum, p) => sum + p.price,
-        0n
-      );
-
-      const wallet = await tx.wallet.findUnique({
-        where: { userId: req.user.id }
-      });
-
-      if (!wallet) throw new Error("WALLET_NOT_FOUND");
-
-      const debit = await tx.wallet.updateMany({
-        where: {
-          userId: req.user.id,
-          balance: { gte: total }
-        },
-        data: {
-          balance: { decrement: total }
-        }
-      });
-
-      if (debit.count !== 1) {
-        throw new Error("INSUFFICIENT_BALANCE");
-      }
-
-      const updatedWallet = await tx.wallet.findUnique({
-        where: { userId: req.user.id }
-      });
-
-      const order = await tx.order.create({
-        data: {
-          userId: req.user.id,
-          total,
-          status: "PAID",
-          paidAt: new Date(),
-          items: {
-            create: products.map(p => ({
-              productId: p.id,
-              name: p.name,
-              price: p.price
-            }))
-          }
-        }
-      });
-
-      await tx.walletLedger.create({
-        data: {
-          walletId: wallet.id,
-          type: "PURCHASE",
-          amount: -total,
-          balanceAfter: updatedWallet.balance,
-          reference: "ORDER-" + order.id,
-          description: "Thanh toán đơn hàng " + order.id
-        }
-      });
-
-      return order;
-    });
-
-    res.status(201).json({
-      message: "Purchase completed",
-      orderId: result.id,
-      status: result.status
-    });
-  } catch (error) {
-    if (error.message === "INSUFFICIENT_BALANCE") {
-      return res.status(400).json({ error: "Insufficient balance" });
-    }
-
-    if (error.message === "PRODUCT_UNAVAILABLE") {
-      return res.status(400).json({ error: "Product unavailable" });
-    }
-
-    console.error("Purchase error", error);
-    res.status(500).json({ error: "Purchase failed" });
-  }
-}
-
-module.exports = {
-  createDeposit,
-  bankWebhook,
-  getWallet,
-  buyWithWallet
-};
-
-require("dotenv").config();
-
-const express = require("express");
-const cookieParser = require("cookie-parser");
-const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
-const { PrismaClient } = require("@prisma/client");
-
-const auth = require("./auth");
-const payments = require("./payments");
-
-const app = express();
-const prisma = new PrismaClient();
-
-app.disable("x-powered-by");
-app.use(helmet());
-app.use(cookieParser());
-
-app.use(rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 150,
-  standardHeaders: true,
-  legacyHeaders: false
-}));
-
-// Webhook phải nhận raw body để xác minh chữ ký.
-app.post(
-  "/api/payments/bank-webhook",
-  express.raw({ type: "application/json", limit: "64kb" }),
-  payments.bankWebhook
-);
-
-app.use(express.json({ limit: "32kb" }));
-
-// Bảo vệ các request thay đổi dữ liệu khỏi CSRF.
-app.use((req, res, next) => {
-  const methods = ["POST", "PUT", "PATCH", "DELETE"];
-
-  if (methods.includes(req.method) &&
-      req.path !== "/api/payments/bank-webhook") {
-    const origin = req.get("origin");
-
-    if (origin && origin !== process.env.FRONTEND_URL) {
-      return res.status(403).json({ error: "Invalid origin" });
-    }
-  }
-
-  next();
-});
-
-// AUTH
-app.post("/api/auth/register", auth.register);
-app.post("/api/auth/login", auth.login);
-app.get("/api/auth/verify", auth.verifyEmail);
-
-app.post("/api/auth/logout", auth.requireAuth, auth.logout);
-
-app.get("/api/auth/me", auth.requireAuth, (req, res) => {
-  res.json({
-    id: req.user.id,
-    name: req.user.name,
-    email: req.user.email,
-    role: req.user.role
-  });
-});
-
-// PRODUCTS
-app.get("/api/products", async (req, res) => {
-  const products = await prisma.product.findMany({
-    where: { active: true, approved: true },
-    select: {
-      id: true,
-      name: true,
-      description: true,
-      price: true
-    }
-  });
-
-  res.json(products.map(p => ({
-    ...p,
-    price: p.price.toString()
-  })));
-});
-
-// WALLET
-app.get(
-  "/api/wallet",
-  auth.requireAuth,
-  payments.getWallet
-);
-
-app.post(
-  "/api/wallet/deposits",
-  auth.requireAuth,
-  payments.createDeposit
-);
-
-// PURCHASE
-app.post(
-  "/api/orders/wallet-purchase",
-  auth.requireAuth,
-  payments.buyWithWallet
-);
-
-// ORDER HISTORY
-app.get("/api/orders", auth.requireAuth, async (req, res) => {
-  const orders = await prisma.order.findMany({
-    where: { userId: req.user.id },
-    include: { items: true },
-    orderBy: { createdAt: "desc" }
-  });
-
-  res.json(orders.map(o => ({
-    ...o,
-    total: o.total.toString(),
-    items: o.items.map(i => ({
-      ...i,
-      price: i.price.toString()
-    }))
-  })));
-});
-
-// ADMIN
-function requireAdmin(req, res, next) {
-  if (req.user.role !== "ADMIN") {
-    return res.status(403).json({ error: "Admin access required" });
-  }
-  next();
-}
-
-app.get(
-  "/api/admin/orders",
-  auth.requireAuth,
-  requireAdmin,
-  async (req, res) => {
-    const orders = await prisma.order.findMany({
-      include: {
-        user: { select: { email: true, name: true } },
-        items: true
-      },
-      orderBy: { createdAt: "desc" }
-    });
-
-    res.json(orders.map(o => ({
-      ...o,
-      total: o.total.toString(),
-      items: o.items.map(i => ({
-        ...i,
-        price: i.price.toString()
-      }))
-    })));
-  }
-);
-
-app.get(
-  "/api/admin/deposits",
-  auth.requireAuth,
-  requireAdmin,
-  async (req, res) => {
-    const deposits = await prisma.deposit.findMany({
-      include: {
-        user: { select: { email: true, name: true } }
-      },
-      orderBy: { createdAt: "desc" }
-    });
-
-    res.json(deposits.map(d => ({
-      ...d,
-      amount: d.amount.toString()
-    })));
-  }
-);
-
-// HEALTH CHECK
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", service: "ICLOUD STORE API" });
-});
-
-// ERROR HANDLER
-app.use((err, req, res, next) => {
-  console.error("API error:", err.message);
-  res.status(500).json({ error: "Internal server error" });
-});
-
-const PORT = Number(process.env.PORT || 3000);
-
-async function start() {
-  await prisma.$connect();
-
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`ICLOUD STORE API running on port ${PORT}`);
-  });
-}
-
-start().catch(error => {
-  console.error("Server startup failed:", error);
-  process.exit(1);
-});
-npx prisma generate
-npx prisma migrate dev --name initial
-npm run dev
-      npx prisma generate
-npx prisma migrate dev --name initial
-npm run dev
-      http://localhost:3000/api/health
-      {
-  "status": "ok",
-  "service": "ICLOUD STORE API"
-}
+</script>
+</body>
+</html>
