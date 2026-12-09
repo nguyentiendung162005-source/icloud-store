@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICLOUD STORE - Digital Technology</title>
+<style>
+:root {
+  --bg:#080d18;--panel:#111c30;--card:#172640;
+  --blue:#3b82f6;--text:#f1f5f9;--muted:#91a8c6;
+  --border:#293b56;--green:#22c55e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;
+padding:11px 16px;background:var(--blue);color:white}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:not-allowed}
+header{background:var(--panel);padding:16px 5%;
+display:flex;align-items:center;justify-content:space-between;
+gap:15px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.logo{font-size:22px;font-weight:bold;color:#60a5fa}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{background:#233b60}
+.container{max-width:1100px;margin:auto;padding:25px 16px}
+.hero{padding:45px 25px;background:linear-gradient(120deg,#142d50,#101827);
+border-radius:18px;margin-bottom:25px}
+.hero h1{font-size:38px;margin:10px 0;color:#60a5fa}
+.hero p,.muted{color:var(--muted);line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--panel);padding:20px;border:1px solid var(--border);
+border-radius:14px}
+.card .symbol{font-size:35px}
+.price{font-size:23px;color:#60a5fa;font-weight:bold;margin:12px 0}
+input{width:100%;padding:13px;background:#0b1425;
+border:1px solid var(--border);border-radius:9px;color:white;margin:7px 0}
+section{margin-bottom:30px}
+h2{font-size:23px}
+.hidden{display:none!important}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:12px;color:var(--muted)}
+footer{background:var(--panel);padding:30px 15px;text-align:center;
+color:var(--muted);border-top:1px solid var(--border)}
+.tag{display:inline-block;background:#173e32;color:#86efac;
+padding:5px 9px;border-radius:20px;font-size:12px}
+.notice{background:#302718;border:1px solid #76551c;
+padding:12px;border-radius:10px;color:#fcd34d;font-size:13px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:12px;border-bottom:1px solid var(--border);text-align:left}
+.modal{position:fixed;inset:0;background:#000b;display:grid;
+place-items:center;padding:15px;z-index:10}
+.modal-content{background:var(--panel);border:1px solid var(--border);
+padding:25px;border-radius:16px;width:min(440px,100%)}
+@media(max-width:600px){
+ .hero h1{font-size:29px}
+ header{padding:14px}
+ nav{width:100%}
+ nav button{flex:1;font-size:12px;padding:10px 5px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🛡 ICLOUD STORE</div>
+ <nav>
+  <button onclick="showPage('home')">Trang chủ</button>
+  <button onclick="showPage('products')">Sản phẩm</button>
+  <button onclick="showPage('cart')">Giỏ hàng <span id="cartCount">0</span></button>
+  <button onclick="showPage('account')">Tài khoản</button>
+  <button onclick="showPage('admin')">Quản trị</button>
+ </nav>
+</header>
+
+<main class="container">
+
+<!-- TRANG CHỦ -->
+<div id="home" class="page">
+ <div class="hero">
+  <span class="tag">DIGITAL TECHNOLOGY STORE</span>
+  <h1>ICLOUD STORE</h1>
+  <h2>Công nghệ trong tầm tay</h2>
+  <p>Chuyên sản phẩm kỹ thuật số, tài liệu và giải pháp hỗ trợ thiết bị Apple.</p>
+  <button onclick="showPage('products')">Mua hàng ngay →</button>
+ </div>
+ <h2>Sản phẩm nổi bật</h2>
+ <div id="featured" class="grid"></div>
+</div>
+
+<!-- SẢN PHẨM -->
+<div id="products" class="page hidden">
+ <h2>Danh mục sản phẩm</h2>
+ <div id="productList" class="grid"></div>
+</div>
+
+<!-- GIỎ HÀNG -->
+<div id="cart" class="page hidden">
+ <h2>🛒 Giỏ hàng</h2>
+ <div id="cartItems"></div>
+ <div class="card">
+  <div class="row"><b>Tổng thanh toán</b><h2 id="total">0đ</h2></div>
+  <button onclick="checkout()">Tiến hành thanh toán</button>
+ </div>
+</div>
+
+<!-- THANH TOÁN -->
+<div id="payment" class="page hidden">
+ <h2>Thanh toán đơn hàng</h2>
+ <div class="card">
+  <h3>Thông tin người mua</h3>
+  <input id="buyerName" placeholder="Họ và tên">
+  <input id="buyerPhone" placeholder="Số điện thoại">
+  <input id="buyerEmail" type="email" placeholder="Email nhận hàng">
+  <h3>Thông tin chuyển khoản</h3>
+  <p>Ngân hàng: <b>Techcombank</b></p>
+  <p>Số tài khoản: <b>5620123456</b></p>
+  <p>Chủ tài khoản: <b>Nguyen Tien Dung</b></p>
+  <p>Số tiền: <b id="paymentTotal" class="price"></b></p>
+  <p>Nội dung: <b id="transferContent"></b></p>
+  <div id="qrArea"></div>
+  <button onclick="createOrder()">Tạo đơn hàng</button>
+ </div>
+ <p class="notice">Đơn hàng chỉ được xác nhận khi hệ thống nhận được thông báo thanh toán hợp lệ từ ngân hàng hoặc đối tác thanh toán.</p>
+</div>
+
+<!-- TÀI KHOẢN -->
+<div id="account" class="page hidden">
+ <h2>👤 Tài khoản khách hàng</h2>
+ <div id="authBox" class="card">
+  <div class="actions">
+   <button onclick="authMode='login';renderAuth()">Đăng nhập</button>
+   <button onclick="authMode='register';renderAuth()">Đăng ký</button>
+  </div>
+  <div id="authFields"></div>
+ </div>
+ <div id="profileBox" class="card hidden">
+  <h3 id="welcome"></h3>
+  <p>Số dư ví: <b class="price" id="balance">0đ</b></p>
+  <div class="actions">
+   <button onclick="showPage('deposit')">Nạp tiền</button>
+   <button onclick="showPage('history')">Lịch sử giao dịch</button>
+   <button onclick="showPage('myorders')">Đơn hàng của tôi</button>
+   <button onclick="logout()">Đăng xuất</button>
+  </div>
+ </div>
+</div>
+
+<!-- NẠP TIỀN -->
+<div id="deposit" class="page hidden">
+ <h2>💳 Nạp tiền vào ví</h2>
+ <div class="card">
+  <label>Số tiền muốn nạp</label>
+  <select id="depositAmount">
+   <option value="50000">50.000đ</option>
+   <option value="100000">100.000đ</option>
+   <option value="200000">200.000đ</option>
+   <option value="500000">500.000đ</option>
+   <option value="1000000">1.000.000đ</option>
+  </select>
+  <p>Ngân hàng: Techcombank</p>
+  <p>STK: 5620123456</p>
+  <p>Chủ TK: Nguyen Tien Dung</p>
+  <p class="notice">Yêu cầu nạp tiền cần được xác minh từ hệ thống thanh toán trước khi cộng vào ví.</p>
+  <button onclick="depositRequest()">Tạo yêu cầu nạp</button>
+ </div>
+</div>
+
+<!-- LỊCH SỬ -->
+<div id="history" class="page hidden">
+ <h2>📜 Lịch sử giao dịch</h2>
+ <div id="historyList"></div>
+</div>
+
+<!-- ĐƠN HÀNG -->
+<div id="myorders" class="page hidden">
+ <h2>Đơn hàng của tôi</h2>
+ <div id="myOrderList"></div>
+</div>
+
+<!-- QUẢN TRỊ -->
+<div id="admin" class="page hidden">
+ <h2>⚙️ Quản trị cửa hàng</h2>
+ <div id="adminLogin" class="card">
+  <p>Đăng nhập quản trị demo</p>
+  <input id="adminPass" type="password" placeholder="Mật khẩu demo">
+  <button onclick="adminLogin()">Đăng nhập</button>
+ </div>
+ <div id="adminPanel" class="hidden">
+  <div class="grid">
+   <div class="card"><p>Tổng đơn hàng</p><h2 id="orderCount">0</h2></div>
+   <div class="card"><p>Yêu cầu nạp tiền</p><h2 id="depositCount">0</h2></div>
+  </div>
+  <h3>Quản lý đơn hàng</h3>
+  <div id="adminOrders"></div>
+  <h3>Quản lý nạp tiền</h3>
+  <div id="adminDeposits"></div>
+  <button onclick="adminLogout()">Thoát quản trị</button>
+ </div>
+</div>
+
+</main>
+
+<footer>
+ <h3>ICLOUD STORE</h3>
+ <p>Website: icloudstore.io</p>
+ <p>Hotline / Zalo: 0386.539.051</p>
+ <p>Telegram: @nguyentiendung1607</p>
+ <p>© 2026 ICLOUD STORE</p>
+</footer>
+
+<script>
+const products = [
+ {id:2,name:"Tài liệu bảo mật iCloud",price:99000,
+ desc:"Hướng dẫn bảo vệ tài khoản và dữ liệu Apple.",icon:"📄"},
+ {id:3,name:"Bộ tài liệu quản lý iPhone",price:149000,
+ desc:"Hướng dẫn quản lý và cấu hình thiết bị.",icon:"📱"},
+ {id:4,name:"Bộ công cụ sao lưu dữ liệu",price:199000,
+ desc:"Tài liệu sao lưu và bảo vệ dữ liệu.",icon:"💾"}
+];
+
+let cart=JSON.parse(localStorage.getItem("cart")||"[]");
+let orders=JSON.parse(localStorage.getItem("orders")||"[]");
+let deposits=JSON.parse(localStorage.getItem("deposits")||"[]");
+let history=JSON.parse(localStorage.getItem("history")||"[]");
+let user=JSON.parse(sessionStorage.getItem("user")||"null");
+let authMode="login";
+
+const money=n=>Number(n).toLocaleString("vi-VN")+"đ";
+const save=()=>{
+ localStorage.setItem("cart",JSON.stringify(cart));
+ localStorage.setItem("orders",JSON.stringify(orders));
+ localStorage.setItem("deposits",JSON.stringify(deposits));
+ localStorage.setItem("history",JSON.stringify(history));
+};
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="cart")renderCart();
+ if(id==="account")renderAccount();
+ if(id==="history")renderHistory();
+ if(id==="myorders")renderMyOrders();
+ if(id==="admin"&&sessionStorage.getItem("admin")==="yes")renderAdmin();
+ window.scrollTo(0,0);
+}
+
+function productHTML(p){
+ return `<div class="card">
+ <div class="symbol">${p.icon}</div>
+ <h3>${p.name}</h3><p class="muted">${p.desc}</p>
+ <div class="price">${money(p.price)}</div>
+ <button onclick="addCart(${p.id})">Thêm vào giỏ</button>
+ </div>`;
+}
+
+function renderProducts(){
+ document.getElementById("productList").innerHTML=products.map(productHTML).join("");
+ document.getElementById("featured").innerHTML=products.slice(0,2).map(productHTML).join("");
+}
+
+function addCart(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ cart.push(p);save();updateCount();
+ alert("Đã thêm sản phẩm vào giỏ!");
+}
+
+function updateCount(){
+ document.getElementById("cartCount").textContent=cart.length;
+}
+
+function renderCart(){
+ const el=document.getElementById("cartItems");
+ if(!cart.length){
+  el.innerHTML='<p class="muted">Giỏ hàng đang trống.</p>';
+ }else{
+  el.innerHTML=cart.map((p,i)=>`
+   <div class="card row">
+    <div><b>${p.name}</b><p class="price">${money(p.price)}</p></div>
+    <button onclick="removeCart(${i})">Xóa</button>
+   </div>`).join("");
+ }
+ document.getElementById("total").textContent=money(cart.reduce((s,p)=>s+p.price,0));
+}
+function removeCart(i){cart.splice(i,1);save();updateCount();renderCart();}
+
+function checkout(){
+ if(!cart.length)return alert("Giỏ hàng trống!");
+ if(!user)return alert("Vui lòng đăng nhập trước!");
+ const total=cart.reduce((s,p)=>s+p.price,0);
+ document.getElementById("paymentTotal").textContent=money(total);
+ document.getElementById("transferContent").textContent="ICLOUD "+Date.now().toString().slice(-8);
+ showPage("payment");
+}
+
+function createOrder(){
+ const name=document.getElementById("buyerName").value.trim();
+ const phone=document.getElementById("buyerPhone").value.trim();
+ const email=document.getElementById("buyerEmail").value.trim();
+ if(!name||!phone||!email.includes("@"))return alert("Vui lòng nhập đầy đủ thông tin!");
+ const id="IC"+Date.now().toString().slice(-8);
+ const order={
+  id,name,phone,email,items:[...cart],
+  total:cart.reduce((s,p)=>s+p.price,0),
+  status:"Chờ thanh toán",
+  date:new Date().toLocaleString("vi-VN"),
+  owner:user.email
+ };
+ orders.push(order);cart=[];save();updateCount();
+ alert("Đã tạo đơn hàng: "+id);
+ showPage("myorders");
+}
+
+function renderAuth(){
+ document.getElementById("authFields").innerHTML=`
+ <input id="authName" placeholder="Họ tên (khi đăng ký)">
+ <input id="authEmail" type="email" placeholder="Email">
+ <input id="authPassword" type="password" placeholder="Mật khẩu">
+ <button onclick="authenticate()">${authMode==="login"?"Đăng nhập":"Đăng ký"}</button>
+ <p class="small">Đây là giao diện demo. Đăng nhập thực tế cần máy chủ xác thực an toàn.</p>`;
+}
+
+function authenticate(){
+ const name=document.getElementById("authName").value.trim();
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ if(!email.includes("@")||password.length<8)return alert("Email không hợp lệ hoặc mật khẩu dưới 8 ký tự.");
+ if(authMode==="register"&&!name)return alert("Nhập họ tên!");
+ user={name:name||email,email};
+ sessionStorage.setItem("user",JSON.stringify(user));
+ renderAccount();
+}
+function renderAccount(){
+ document.getElementById("authBox").classList.toggle("hidden",!!user);
+ document.getElementById("profileBox").classList.toggle("hidden",!user);
+ if(user){
+  document.getElementById("welcome").textContent="Xin chào "+user.name;
+  document.getElementById("balance").textContent="Chưa có ví thật";
+ }else renderAuth();
+}
+function logout(){
+ user=null;sessionStorage.removeItem("user");
+ renderAccount();showPage("account");
+}
+
+function depositRequest(){
+ if(!user)return alert("Vui lòng đăng nhập!");
+ const amount=Number(document.getElementById("depositAmount").value);
+ const item={
+  id:"NAP"+Date.now().toString().slice(-8),
+  owner:user.email,amount,
+  status:"Chờ xác minh",
+  date:new Date().toLocaleString("vi-VN")
+ };
+ deposits.push(item);
+ history.push({...item,type:"Nạp tiền"});
+ save();
+ alert("Đã tạo yêu cầu nạp tiền. Chờ xác minh giao dịch.");
+ showPage("history");
+}
+
+function renderHistory(){
+ const list=history.filter(x=>user&&x.owner===user.email);
+ document.getElementById("historyList").innerHTML=list.length?
+ list.map(x=>`<div class="card">
+ <b>${x.type}</b><p>${money(x.amount)}</p>
+ <span class="tag">${x.status}</span>
+ <p class="small">${x.id} · ${x.date}</p>
+ </div>`).join(""):"<p class='muted'>Chưa có giao dịch.</p>";
+}
+
+function renderMyOrders(){
+ const list=orders.filter(x=>user&&x.owner===user.email);
+ document.getElementById("myOrderList").innerHTML=list.length?
+ list.map(x=>`<div class="card">
+ <b>Đơn ${x.id}</b><p>${money(x.total)}</p>
+ <span class="tag">${x.status}</span>
+ </div>`).join(""):"<p class='muted'>Chưa có đơn hàng.</p>";
+}
+
+function adminLogin(){
+ if(document.getElementById("adminPass").value!=="admin123")
+ return alert("Sai mật khẩu demo!");
+ sessionStorage.setItem("admin","yes");
+ document.getElementById("adminLogin").classList.add("hidden");
+ document.getElementById("adminPanel").classList.remove("hidden");
+ renderAdmin();
+}
+
+function adminLogout(){
+ sessionStorage.removeItem("admin");
+ document.getElementById("adminLogin").classList.remove("hidden");
+ document.getElementById("adminPanel").classList.add("hidden");
+}
+
+function renderAdmin(){
+ document.getElementById("orderCount").textContent=orders.length;
+ document.getElementById("depositCount").textContent=deposits.length;
+ document.getElementById("adminOrders").innerHTML=orders.map(o=>`
+ <div class="card">
+ <b>${o.id}</b><p>${o.name} - ${o.phone}</p>
+ <p>${money(o.total)}</p><p>${o.status}</p>
+ </div>`).join("")||"Chưa có đơn hàng";
+ document.getElementById("adminDeposits").innerHTML=deposits.map(d=>`
+ <div class="card">
+ <b>${d.id}</b><p>${d.owner}</p><p>${money(d.amount)}</p>
+ <p>${d.status}</p>
+ </div>`).join("")||"Chưa có yêu cầu";
+}
+
+renderProducts();
+updateCount();
+renderAuth();
+</script>
+</body>
+</html>
